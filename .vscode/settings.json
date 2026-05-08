@@ -1,0 +1,7 @@
+{
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}/.venv/lib/python3.12/site-packages"
+  ],
+  "python.terminal.activateEnvironment": false
+}
