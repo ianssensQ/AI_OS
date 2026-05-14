@@ -1,0 +1,32 @@
+# Progress Log
+
+## Entry Format
+
+```text
+## Iteration N - YYYY-MM-DD
+Task: TASK-000 - Short title
+Status: Done | Blocked | In progress
+
+Completed:
+- ...
+
+Checks:
+- ...
+
+Next notes:
+- ...
+```
+
+## Iteration 0 - Setup
+Task: Project preparation
+Status: In progress
+
+Completed:
+- PRD/task planning workflow prepared.
+
+Checks:
+- Not run yet.
+
+Next notes:
+- Copy tasks.example.json to tasks.json after PRD/task generation.
+- Copy this file to progress.txt before starting scripts/ralph.sh.

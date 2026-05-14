@@ -1,0 +1,50 @@
+# Progress Log
+
+## Iteration 0 - 2026-05-14
+Task: M0-T01..M0-T07 - Documentation and Ralph preparation
+Status: Done
+
+Completed:
+- Internal source documents were synchronized around PRD, roadmap and tasks.
+- Public MVP docs were derived from the workshop scope.
+- Public docs were cleaned from internal-only references.
+- Obsolete internal reference docs were moved to the internal archive.
+- `scripts/ralph.sh` was updated to read current docs and fall back to Node for JSON parsing when Python is missing.
+- `tasks.json` was generated from `docs/kanban.md`.
+
+Checks:
+- `tasks.example.json` parsed as valid JSON.
+- `tasks.json` generated with 62 tasks: 7 done, 55 pending.
+- `bash -n scripts/ralph.sh` passed using Git Bash.
+- Public docs scan found no internal-only references.
+
+Environment notes:
+- Python 3.12 and `uv` are installed and available after opening a fresh PowerShell.
+- The project `.venv` has been created with Python 3.12.
+- WSL is installed as a Windows component, but no Linux distribution is installed.
+- Git Bash is available at `C:\Program Files\Git\bin\bash.exe`.
+- Node is available and can be used by Ralph for JSON parsing.
+
+Next notes:
+- The next dependency-ready implementation task is `M1-T01`.
+
+## Environment verification - 2026-05-14
+Status: Ready for Ralph development iterations
+
+Completed:
+- Python 3.12 and `uv` were installed.
+- Project dependencies were synced with `uv sync --extra dev`.
+- `docs/implementation-loop.md` now documents the one-iteration PowerShell Ralph run.
+- `docs/implementation-loop.md` includes a Git Bash PATH refresh command for sessions started before `uv` was installed.
+
+Checks:
+- `uv run ruff check .` passed.
+- `uv run mypy backend` passed.
+- `uv run pytest` passed.
+- `bash -n scripts/ralph.sh` passed using Git Bash.
+- Git Bash can find `node`, `codex`, `uv`, and Python when `$HOME/.local/bin` is exported into PATH.
+- Ralph input dry-run reached Iteration 1 with 55 pending and 7 done tasks, then stopped before agent execution by using a dummy agent.
+
+Next notes:
+- Start Ralph with `RALPH_MAX_ITERATIONS=1` for the first real implementation pass.
+- The next dependency-ready implementation task is `M1-T01`.

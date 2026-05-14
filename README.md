@@ -1,18 +1,70 @@
 # AI Office OS
 
-AI Office OS is planned as a working system for an AI-assisted office: frontend dashboard, FastAPI backend, Supabase database, LangGraph agents, and n8n integrations.
+AI Office OS is an open-source workshop demo for a controlled AI workflow around
+business tasks.
+
+The public MVP shows this flow:
+
+```text
+business request
+-> structured task
+-> scenario retrieval
+-> plan DAG + automation readiness
+-> approvals
+-> executor-based run
+-> artifact + automation map
+-> review
+-> candidate scenario
+```
+
+It is not a production SaaS, autonomous AI company, or chat-only assistant. The
+goal is to demonstrate a practical architecture: scenario memory, Plan DAG,
+readiness assessment, human approvals, executor nodes, reviewable artifacts,
+automation discovery, event log, and impact summary.
 
 ## Current Status
 
-This repository is prepared for development. The initial project tooling is configured, while product code will be added in small verified steps.
+The repository is prepared for workshop MVP development. Product, architecture,
+roadmap, setup, and task cards live in `docs/`.
+
+The current implementation is still early: backend health endpoint exists, and
+the next implementation work starts from the domain models in `docs/kanban.md`
+and `tasks.json`.
+
+## MVP Focus
+
+The MVP is built around a convincing end-to-end workflow:
+
+- `content_plan` as the first validated scenario/fragment;
+- `gtm_launch` as the primary demo workflow;
+- prompt-first BusinessTask intake;
+- scenario retrieval and composition;
+- Plan DAG generation;
+- automation readiness per node;
+- plan and node approval before execution;
+- execution only for approved automated nodes;
+- visual control plane UI with reusable workspace shell, sidebar, breadcrumbs,
+  right inspector, graph node cards, artifact viewer, review timeline, event log
+  and automation-map patterns;
+- visible research node with sources, assumptions, confidence and degraded
+  mode;
+- rules-first automation readiness with LLM-assisted explanations;
+- automation opportunity map with actionable n8n/MCP/API/manual fallback
+  blueprints;
+- artifact review and event trace.
+
+The MVP should prove OS-value, not just prompt-to-document generation. A good
+demo must visibly show graph, approvals, readiness, sources, automation map and
+scenario reuse.
 
 ## Requirements
 
 - Python 3.12
 - Git
 - uv
-- Docker Desktop, when local services are needed
-- Node.js 20+, when frontend work starts
+- Node.js 20+ when frontend work starts
+- Docker Desktop when local services are needed
+- Supabase project for deployed demo
 
 Install uv:
 
@@ -20,73 +72,12 @@ Install uv:
 pip install uv
 ```
 
-## WSL Setup
-
-Recommended on Windows: use Ubuntu in WSL and run Python tooling there.
-
-Install Ubuntu if WSL has no default distro yet:
-
-```powershell
-wsl --list --online
-wsl --install Ubuntu-24.04
-```
-
-Restart the terminal after installation, then open WSL:
-
-```powershell
-wsl
-```
-
-Inside Ubuntu, install Python 3.12 tooling and uv:
+## Setup
 
 ```bash
-sudo apt update
-sudo apt install -y python3.12 python3.12-venv python3-pip pipx
-pipx ensurepath
-pipx install uv
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-If your WSL shell prompt ends with `%`, you are probably using zsh. Persist the path there:
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
-```
-
-If your WSL shell prompt ends with `$`, persist the path in bash:
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-Go to this repository from WSL:
-
-```bash
-cd /mnt/c/Users/ianss/.codex/worktrees/1b9a/AI_OS-1
-```
-
-Then run:
-
-```bash
-uv venv --python 3.12
+uv venv
 uv sync --extra dev
 uv run pytest
-```
-
-## Setup With uv
-
-```bash
-uv venv
-uv sync --extra dev
-```
-
-Alternative uv pip workflow:
-
-```bash
-uv venv
-uv pip install -r requirements-dev.txt
 ```
 
 Run the backend health endpoint:
@@ -101,19 +92,65 @@ Open:
 http://localhost:8000/health
 ```
 
-## Setup With pip
+Frontend will be added during roadmap phase M8. Expected command after that:
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements-dev.txt
+cd frontend
+npm install
+npm run dev
 ```
 
-On Linux/macOS:
+## Environment
 
-```bash
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+Copy `.env.example` to `.env` and fill only local secrets there. Do not commit
+`.env` files.
+
+Important variables:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `DATABASE_URL`
+- `LLM_PROVIDER`
+- `LLM_API_KEY`
+- `DEMO_SESSION_SECRET`
+- `DEMO_DAILY_TOKEN_LIMIT`
+- `HTTP_PROXY`
+- `HTTPS_PROXY`
+
+`SUPABASE_SERVICE_ROLE_KEY`, `LLM_API_KEY`, and `DEMO_SESSION_SECRET` are
+backend/server-side only.
+
+## Public Docs
+
+- [Product](docs/product.md)
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
+- [Task cards](docs/kanban.md)
+- [Setup](docs/setup.md)
+- [Implementation loop](docs/implementation-loop.md)
+
+## Project Layout
+
+```text
+.
+|-- backend/
+|   `-- app/
+|       `-- main.py
+|-- docs/
+|   |-- product.md
+|   |-- architecture.md
+|   |-- roadmap.md
+|   |-- kanban.md
+|   |-- setup.md
+|   `-- implementation-loop.md
+|-- scripts/
+|   `-- ralph.sh
+|-- .env.example
+|-- pyproject.toml
+|-- tasks.json
+|-- requirements.txt
+`-- requirements-dev.txt
 ```
 
 ## Quality Commands
@@ -125,47 +162,24 @@ uv run mypy backend
 uv run pytest
 ```
 
-With pip, run the same tools directly after installing `requirements-dev.txt`:
+## Ralph / Iterative Agent Loop
+
+The repository includes `scripts/ralph.sh` for one-task-at-a-time development
+through Codex or Claude.
+
+Prepare active queue files before running it:
 
 ```bash
-ruff format .
-ruff check .
-mypy backend
-pytest
+cp tasks.example.json tasks.json
+cp progress.example.txt progress.txt
+bash scripts/ralph.sh
 ```
 
-## Environment
+Replace example tasks with real tasks generated from `docs/kanban.md` before
+starting serious implementation. The current `tasks.json` is synced to the
+public MVP task cards.
 
-Copy `.env.example` to `.env` and fill only local secrets there. Do not commit `.env` files.
+## Public MVP Limitations
 
-Important variables:
-
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `DATABASE_URL`
-- `HTTP_PROXY`
-- `HTTPS_PROXY`
-- `N8N_WEBHOOK_URL`
-
-## Project Layout
-
-```text
-.
-|-- backend/
-|   `-- app/
-|       `-- main.py
-|-- docs/
-|   `-- instruction.md
-|-- .env.example
-|-- pyproject.toml
-|-- requirements.txt
-`-- requirements-dev.txt
-```
-
-## Next Steps
-
-1. Add `docs/product.md`, `docs/architecture.md`, and `docs/kanban.md`.
-2. Expand the FastAPI backend structure.
-3. Initialize the React/Vite frontend.
-4. Add Docker Compose for n8n and local infrastructure.
+The public MVP does not include billing, full auth/RBAC, production
+integrations, autonomous external actions, or production SaaS operations.

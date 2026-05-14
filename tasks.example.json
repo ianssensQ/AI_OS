@@ -1,0 +1,47 @@
+{
+  "project": {
+    "name": "AI Office OS",
+    "version": "0.1.0",
+    "prd_source": "docs/product.md",
+    "created_at": "YYYY-MM-DD"
+  },
+  "agent_instructions": {
+    "before_start": [
+      "Read AGENTS.md and the docs listed in the task.",
+      "Choose exactly one pending task with satisfied dependencies.",
+      "Prefer the highest priority dependency-ready task."
+    ],
+    "during_work": [
+      "Work only on the chosen task.",
+      "Keep changes small and consistent with the existing codebase.",
+      "Do not commit secrets or unrelated changes."
+    ],
+    "before_finish": [
+      "Run the task test_steps when practical.",
+      "Run the repository quality checks relevant to the change.",
+      "Update only the chosen task metadata.",
+      "Append an entry to progress.txt.",
+      "Create one git commit for the task."
+    ]
+  },
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "category": "example",
+      "priority": "high",
+      "description": "Example placeholder. Generate real tasks from docs/kanban.md before running Ralph.",
+      "acceptance_criteria": [
+        "The task has clear user-facing or engineering behavior.",
+        "The task can be verified independently."
+      ],
+      "test_steps": [
+        "uv run ruff check .",
+        "uv run mypy backend",
+        "uv run pytest"
+      ],
+      "dependencies": [],
+      "status": "pending",
+      "notes": ""
+    }
+  ]
+}
